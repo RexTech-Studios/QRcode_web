@@ -10,6 +10,7 @@ import '../../services/sales_repository.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/date_format.dart';
 import '../../utils/money_format.dart';
+import '../../utils/review_link.dart';
 import '../../widgets/section_card.dart';
 import 'invoice_dialog.dart';
 import 'sales_widgets.dart';
@@ -671,6 +672,108 @@ class _SetupDialogState extends State<_SetupDialog> {
     }
   }
 
+  /// Tells the sales person what will be saved from what they pasted.
+  Widget _linkNote() {
+    final text = _url.text.trim();
+    if (text.isEmpty) {
+      return const Text(
+        'Paste the review link, the business\'s Google Maps link, or its Place ID.',
+        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+      );
+    }
+    final link = interpretReviewLink(text);
+    final (message, color) = switch (link.kind) {
+      ReviewLinkKind.converted => (
+        'Good. We will save the direct review link: ${link.url}',
+        AppColors.primaryDark,
+      ),
+      ReviewLinkKind.direct => (
+        'Good. This link opens the review form.',
+        AppColors.primaryDark,
+      ),
+      ReviewLinkKind.shortMapsLink => (
+        'This short Maps link opens the business page, not the review form, '
+            'so customers have to find the review button themselves. For a direct '
+            'review form, paste the Place ID instead (see the steps below).',
+        const Color(0xFF9A6B00),
+      ),
+      ReviewLinkKind.other => (
+        'This link will be saved as it is. If you can, use the Place ID so '
+            'customers land straight on the review form.',
+        AppColors.textSecondary,
+      ),
+    };
+    return Text(
+      message,
+      key: const Key('link-note'),
+      style: TextStyle(
+        fontSize: 12,
+        height: 1.35,
+        fontWeight: FontWeight.w600,
+        color: color,
+      ),
+    );
+  }
+
+  /// The steps that work on a phone, where the owner's "get more reviews"
+  /// link is not available.
+  Widget _phoneHelp() {
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        key: const Key('phone-help'),
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 8),
+        dense: true,
+        title: const Text(
+          'No review link? Get one on your phone',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            color: AppColors.primary,
+          ),
+        ),
+        children: [
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '1. Tap "Open Place ID Finder" below.\n'
+              '2. Type your client\'s business name and pick it from the list.\n'
+              '3. Copy the Place ID it shows (it starts with ChIJ).\n'
+              '4. Come back here and paste it in the box above.\n\n'
+              'You can also paste the long Google Maps link of the business. '
+              'A short maps.app.goo.gl link can\'t be turned into a review form.',
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.45,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _openFinder,
+              icon: const Icon(Icons.open_in_new_rounded, size: 16),
+              label: const Text('Open Place ID Finder'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openFinder() async {
+    final opened = await launchUrl(
+      Uri.parse(placeIdFinderUrl),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && mounted) {
+      _showError('Could not open the finder. Search Google for "Place ID Finder".');
+    }
+  }
+
   void _showError(String message) {
     if (!mounted) return;
     setState(() {
@@ -730,21 +833,21 @@ class _SetupDialogState extends State<_SetupDialog> {
                 ),
               ),
               const SizedBox(height: 14),
-              const FieldLabel('Google Maps review link'),
+              const FieldLabel('Google review link or Place ID'),
               TextField(
                 controller: _url,
                 enabled: !_saving,
                 keyboardType: TextInputType.url,
+                onChanged: (_) => setState(() {}),
                 decoration: const InputDecoration(
-                  hintText: 'https://g.page/r/.../review',
+                  hintText: 'Paste the link, or the Place ID (ChIJ...)',
                   prefixIcon: Icon(Icons.link_rounded, size: 20),
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Paste the "Write a review" link from your client\'s Google Maps business.',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-              ),
+              _linkNote(),
+              const SizedBox(height: 4),
+              _phoneHelp(),
               if (_error != null) ...[
                 const SizedBox(height: 12),
                 Text(

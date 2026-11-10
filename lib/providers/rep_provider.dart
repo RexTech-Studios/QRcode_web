@@ -6,6 +6,7 @@ import '../models/sales_user_model.dart';
 import '../models/shop_model.dart';
 import '../services/google_sheets_service.dart';
 import '../services/sales_repository.dart';
+import '../utils/review_link.dart';
 import '../utils/validators.dart';
 import 'sales_admin_provider.dart';
 
@@ -132,7 +133,7 @@ class RepProvider extends ChangeNotifier {
     if (name.length > 100) {
       return 'The shop name is too long (100 characters at most).';
     }
-    final url = reviewUrl.trim();
+    final url = interpretReviewLink(reviewUrl).url;
     if (url.isEmpty) return 'Paste the Google Maps review link.';
     if (url.length > 2000 ||
         RegExp(r'\s').hasMatch(url) ||
@@ -158,7 +159,7 @@ class RepProvider extends ChangeNotifier {
     }
 
     final name = shopName.trim();
-    final url = reviewUrl.trim();
+    final url = interpretReviewLink(reviewUrl).url;
     try {
       await _repo.repSaveSetup(
         assignment: item.assignment,
