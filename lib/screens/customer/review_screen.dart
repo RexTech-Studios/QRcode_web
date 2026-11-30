@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/shop_model.dart';
@@ -32,48 +33,50 @@ class ReviewScreen extends StatefulWidget {
 class _Brand {
   _Brand._();
 
-  // Gold palette taken from the printed poster/cards.
-  static const Color primary = Color(0xFF9D7644); // Dark gold
-  static const Color secondary = Color(0xFFCC9B52); // Primary gold
-  static const Color background = Color(0xFFFFFDFA); // Cream
-  static const Color card = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF1C1917); // Dark text
-  static const Color textSecondary = Color(0xFF70675D); // Warm grey
-  static const Color star = Color(0xFFCC9B52); // Selected star
-  static const Color starActiveBg = Color(0xFFF8EBCF);
-  static const Color starTrack = Color(0xFFF3EBDB); // Light gold
-  static const Color starInactive = Color(0xFFCFC3AE);
-  static const Color inputFill = Color(0xFFFFFDFA);
-  static const Color inputBorder = Color(0xFFE6D9BF);
-  static const Color onGold = Color(0xFF1C1917); // Text/icons on gold buttons
+  // Palette and type follow the landing page (landing/index.html).
+  static const Color background = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF1B1816);
+  static const Color textSecondary = Color(0xFF70675D);
+  static const Color hint = Color(0xFF9E978E);
+  static const Color gold = Color(0xFFC69C5D);
+  static const Color goldDark = Color(0xFF8B6A3A);
+  static const Color brandStar = Color(0xFF7A5200);
+  static const Color shopBadge = Color(0xFFBC8D3C);
+  static const Color rule = Color(0xFFEFE8D8);
+  static const Color starInactive = Color(0xFFD9D9D9);
+  static const Color inputBorder = Color(0xFFDCDCDC);
+  static const Color inputBorderActive = Color(0xFFE3C48F);
+  static const Color noticeFill = Color(0xFFFFF4E0);
+  static const Color buttonDisabled = Color(0xFFB4B1AA);
 
-  static const LinearGradient headerGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFCC9B52), Color(0xFF9D7644)],
+  static const LinearGradient starGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFF6C15C), Color(0xFFE39A30)],
   );
 
   static const LinearGradient buttonGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
     colors: [
-      Color(0xFFBF8B47),
-      Color(0xFFD9AF76),
-      Color(0xFFC08C48),
-      Color(0xFFDCB278),
+      Color(0xFFD8AA66),
+      Color(0xFFC69654),
+      Color(0xFFBA883E),
+      Color(0xFFD6A760),
     ],
-    stops: [0.0, 0.35, 0.66, 1.0],
+    stops: [0.0, 0.38, 0.68, 1.0],
   );
-
-  // Keeps white header text readable on the lighter gold end of the gradient.
-  static const List<Shadow> headerTextShadow = [
-    Shadow(color: Color(0x40000000), blurRadius: 6, offset: Offset(0, 1)),
-  ];
 
   static const LinearGradient badgeGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFD9AF76), Color(0xFF9D7644)],
+    colors: [Color(0xFFD8AA66), Color(0xFFB9883C)],
+  );
+
+  static TextStyle serif(double size) => GoogleFonts.playfairDisplay(
+    fontSize: size,
+    fontWeight: FontWeight.w700,
+    color: textPrimary,
   );
 }
 
@@ -222,72 +225,74 @@ class _ReviewScreenState extends State<ReviewScreen> {
   // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     // canPop: false blocks Flutter route popping for both the review and
     // thank-you states; the browser History API guard (initState) handles
     // the browser/Android hardware back button on web.
     return PopScope(
       canPop: false,
-      child: Scaffold(
-        backgroundColor: _Brand.background,
-        // Let the body shrink when the keyboard opens; the scroll view below
-        // keeps every field reachable instead of the layout overflowing.
-        resizeToAvoidBottomInset: true,
-        body: SafeArea(
-          top: false,
-          // LayoutBuilder reads the actual rendered constraint width rather
-          // than MediaQuery's reported device size. On mobile browsers with
-          // "Desktop site" / a forced desktop preview enabled, MediaQuery can
-          // keep reporting a stale/virtual width while the real layout
-          // constraint still reflects the physical viewport -- building off
-          // constraints.maxWidth is what makes the layout snap back to the
-          // true available width on a phone even when a desktop view was
-          // requested.
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              // Breakpoints: phone < 600, tablet 600–1024, desktop > 1024.
-              // On phones there's no fixed cap -- the card tracks the screen
-              // (see the percentage-based margin in _buildContent) so it
-              // stays close to full width on a 320px phone and on a 430px
-              // one alike, instead of a single fixed maxWidth reading as
-              // comfortably wide on one and cramped on the other.
-              final maxWidth = width >= 1024
-                  ? 650.0
-                  : (width >= 600 ? 520.0 : width);
+      child: Theme(
+        data: theme.copyWith(
+          textTheme: GoogleFonts.poppinsTextTheme(theme.textTheme),
+        ),
+        child: Scaffold(
+          backgroundColor: _Brand.background,
+          // Let the body shrink when the keyboard opens; the scroll view below
+          // keeps every field reachable instead of the layout overflowing.
+          resizeToAvoidBottomInset: true,
+          body: SafeArea(
+            top: false,
+            // LayoutBuilder reads the actual rendered constraint width rather
+            // than MediaQuery's reported device size. On mobile browsers with
+            // "Desktop site" / a forced desktop preview enabled, MediaQuery
+            // can keep reporting a stale/virtual width while the real layout
+            // constraint still reflects the physical viewport -- building off
+            // constraints.maxWidth is what makes the layout snap back to the
+            // true available width on a phone even when a desktop view was
+            // requested.
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                // Breakpoints: phone < 600, tablet 600–1024, desktop > 1024.
+                final maxWidth = width >= 1024
+                    ? 560.0
+                    : (width >= 600 ? 500.0 : width);
 
-              return SingleChildScrollView(
-                // Dismiss the keyboard on scroll and leave room past the iOS
-                // Safari bottom toolbar / home indicator so nothing is clipped.
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewPadding.bottom,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: width),
-                  child: _loading
-                      ? const Padding(
-                          padding: EdgeInsets.all(80),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: _Brand.primary,
+                return SingleChildScrollView(
+                  // Dismiss the keyboard on scroll and leave room past the iOS
+                  // Safari bottom toolbar / home indicator so nothing is
+                  // clipped.
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewPadding.bottom,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: width),
+                    child: _loading
+                        ? const Padding(
+                            padding: EdgeInsets.all(80),
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                color: _Brand.gold,
+                              ),
                             ),
-                          ),
-                        )
-                      : _shop == null
-                      ? Center(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: maxWidth),
-                            child: Padding(
-                              padding: const EdgeInsets.all(28),
-                              child: _buildNotFound(),
+                          )
+                        : _shop == null
+                        ? Center(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: maxWidth),
+                              child: Padding(
+                                padding: const EdgeInsets.all(28),
+                                child: _buildNotFound(),
+                              ),
                             ),
-                          ),
-                        )
-                      : _buildContent(_shop!, width, maxWidth),
-                ),
-              );
-            },
+                          )
+                        : _buildContent(_shop!, width, maxWidth),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -296,32 +301,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   Widget _buildContent(ShopModel shop, double width, double maxWidth) {
     final isWide = width >= 600;
-    // On phones, a flat 18px margin reads as near-full-width on a 430px
-    // screen but shaves off a disproportionate chunk on a 320px one. Scaling
-    // the margin with the screen (clamped to a sane range) keeps the card at
-    // roughly 90-94% of the available width across phone sizes instead.
-    final horizontalMargin = isWide ? 28.0 : (width * 0.035).clamp(12.0, 20.0);
+    final horizontalPadding = isWide ? 28.0 : (width * 0.06).clamp(16.0, 24.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Full-bleed header: spans the entire viewport width even on large
-        // desktop screens, with only the card below constrained/centered.
-        _buildHeader(shop, isWide),
+        _buildTopBar(),
         Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Transform.translate(
-              offset: const Offset(0, -34),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalMargin,
-                  0,
-                  horizontalMargin,
-                  24,
-                ),
-                child: _submitted
-                    ? _buildThankYou(isWide)
-                    : _buildCard(shop, isWide),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                36,
+                horizontalPadding,
+                32,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildShopIdentity(shop),
+                  const SizedBox(height: 36),
+                  _submitted ? _buildThankYou(isWide) : _buildForm(isWide),
+                ],
               ),
             ),
           ),
@@ -330,149 +331,152 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
-  // --- Header -----------------------------------------------------------------
-  Widget _buildHeader(ShopModel shop, bool isWide) {
-    return ClipPath(
-      clipper: _HeaderClipper(),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.fromLTRB(24, isWide ? 60 : 44, 24, 60),
-        decoration: const BoxDecoration(gradient: _Brand.headerGradient),
-        child: Column(
-          children: [
-            // Storefront icon in a white rounded square
-            Container(
-              width: isWide ? 100 : 88,
-              height: isWide ? 100 : 88,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.storefront_rounded,
-                color: _Brand.primary,
-                size: isWide ? 52 : 46,
-              ),
-            ),
-            const SizedBox(height: 18),
-            // Brand name + verification badge
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    shop.shopName,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: isWide ? 28 : 24,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
-                      shadows: _Brand.headerTextShadow,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: _Brand.secondary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check_rounded,
-                    color: Colors.white,
-                    size: 16,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              "We'd love to hear from you!",
-              style: TextStyle(
-                fontSize: 15.5,
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
-                shadows: _Brand.headerTextShadow,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // --- Review card ------------------------------------------------------------
-  Widget _buildCard(ShopModel shop, bool isWide) {
-    final remaining = _commentController.text.characters.length;
-    final canSubmit = _rating > 0 && !_submitting;
-
+  // --- Top bar ----------------------------------------------------------------
+  Widget _buildTopBar() {
     return Container(
-      padding: EdgeInsets.fromLTRB(isWide ? 30 : 22, 28, isWide ? 30 : 22, 24),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        MediaQuery.paddingOf(context).top + 26,
+        24,
+        20,
+      ),
       decoration: BoxDecoration(
-        color: _Brand.card,
-        borderRadius: BorderRadius.circular(30),
+        color: _Brand.background,
         boxShadow: [
           BoxShadow(
-            color: _Brand.primary.withValues(alpha: 0.08),
-            blurRadius: 40,
-            offset: const Offset(0, 18),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'How was your experience?',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 23,
-              fontWeight: FontWeight.w800,
-              color: _Brand.textPrimary,
-              letterSpacing: -0.3,
-            ),
+          Text(
+            'FULL STAR QR',
+            style: _Brand.serif(17).copyWith(letterSpacing: 1.6),
           ),
-          const SizedBox(height: 6),
-          const Text(
-            'Tap a star to rate',
-            style: TextStyle(fontSize: 15, color: _Brand.textSecondary),
+          const SizedBox(height: 3),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _brandRule(),
+              const SizedBox(width: 4),
+              for (var i = 0; i < 5; i++)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 0.5),
+                  child: Icon(
+                    Icons.star_rounded,
+                    size: 10,
+                    color: _Brand.brandStar,
+                  ),
+                ),
+              const SizedBox(width: 4),
+              _brandRule(),
+            ],
           ),
-          const SizedBox(height: 24),
-          _buildStars(),
-          const SizedBox(height: 24),
-          _buildFeedbackInput(remaining),
-          if (_rating >= 4) ...[
-            const SizedBox(height: 16),
-            _buildGoogleMapsNotice(),
-          ],
-          if (_submitError != null) ...[
-            const SizedBox(height: 16),
-            _buildSubmitError(_submitError!),
-          ],
-          const SizedBox(height: 22),
-          _buildSubmitButton(canSubmit),
-          const SizedBox(height: 18),
-          _buildFooter(),
         ],
       ),
+    );
+  }
+
+  Widget _brandRule() => Container(
+    width: 14,
+    height: 0.8,
+    color: _Brand.gold.withValues(alpha: 0.7),
+  );
+
+  // --- Shop identity ----------------------------------------------------------
+  Widget _buildShopIdentity(ShopModel shop) {
+    return Column(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: _Brand.shopBadge,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: const Icon(
+            Icons.storefront_rounded,
+            color: Colors.white,
+            size: 24,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          shop.shopName,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: _Brand.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Container(
+          width: 96,
+          height: 2,
+          decoration: BoxDecoration(
+            color: _Brand.gold,
+            borderRadius: BorderRadius.circular(1),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --- Review form ------------------------------------------------------------
+  Widget _buildForm(bool isWide) {
+    final count = _commentController.text.characters.length;
+    final canSubmit = _rating > 0 && !_submitting;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'How was your experience?',
+          textAlign: TextAlign.center,
+          style: _Brand.serif(isWide ? 30 : 26),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: Container(width: 240, height: 1, color: _Brand.rule),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          "We'd love to hear your feedback.",
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13.5, color: _Brand.textPrimary),
+        ),
+        const SizedBox(height: 30),
+        _buildStars(),
+        const SizedBox(height: 34),
+        _buildFeedbackLabel(),
+        const SizedBox(height: 10),
+        _buildFeedbackInput(),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: Text(
+            '$count/250 characters',
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: 11.5, color: _Brand.textSecondary),
+          ),
+        ),
+        if (_rating >= 4) ...[
+          const SizedBox(height: 24),
+          _buildGoogleMapsNotice(),
+        ],
+        if (_submitError != null) ...[
+          const SizedBox(height: 16),
+          _buildSubmitError(_submitError!),
+        ],
+        const SizedBox(height: 32),
+        _buildSubmitButton(canSubmit),
+      ],
     );
   }
 
@@ -480,13 +484,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Size stars to the available width so all five always fit, even on a
-        // 320px screen. Spacing shrinks with the stars so there's never
-        // horizontal overflow; the upper clamp keeps them from getting huge
-        // on wide layouts. No lower clamp — that was what pushed the fifth
-        // star off the card on narrow phones.
-        final gap = constraints.maxWidth < 340 ? 6.0 : 10.0;
-        final raw = (constraints.maxWidth - gap * 4) / 5;
-        final size = raw.clamp(40.0, 60.0);
+        // 320px screen; the upper clamp keeps them from getting huge on wide
+        // layouts.
+        final gap = constraints.maxWidth < 340 ? 8.0 : 14.0;
+        final size = ((constraints.maxWidth - gap * 4) / 5).clamp(30.0, 46.0);
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(5, (i) {
@@ -496,7 +497,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
               child: _StarButton(
                 size: size,
                 active: active,
-                selected: i < _rating,
                 onTap: () => setState(() => _rating = i + 1),
                 onHover: (hovering) =>
                     setState(() => _hoverRating = hovering ? i + 1 : 0),
@@ -508,63 +508,111 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
-  Widget _buildFeedbackInput(int count) {
-    return Container(
-      decoration: BoxDecoration(
-        color: _Brand.inputFill,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _Brand.inputBorder, width: 1.4),
-      ),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                margin: const EdgeInsets.only(top: 2),
-                child: const Icon(
-                  Icons.chat_bubble_outline_rounded,
-                  color: _Brand.secondary,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _commentController,
-                  maxLength: 250,
-                  maxLines: 3,
-                  minLines: 3,
-                  cursorColor: _Brand.primary,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    color: _Brand.textPrimary,
-                    height: 1.4,
-                  ),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    counterText: '',
-                    border: InputBorder.none,
-                    hintText: 'Share your feedback (optional)...',
-                    hintStyle: TextStyle(
-                      color: _Brand.textSecondary,
-                      fontSize: 15.5,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+  Widget _buildFeedbackLabel() {
+    return Row(
+      children: [
+        const Expanded(
+          child: Text(
+            'Share your feedback',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: _Brand.textPrimary,
+            ),
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              '$count/250',
-              style: const TextStyle(
-                fontSize: 13,
-                color: _Brand.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: _Brand.gold),
+          ),
+          child: const Text(
+            'OPTIONAL',
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.8,
+              color: _Brand.goldDark,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFeedbackInput() {
+    final hasText = _commentController.text.isNotEmpty;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: _Brand.background,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: hasText ? _Brand.inputBorderActive : _Brand.inputBorder,
+        ),
+      ),
+      child: TextField(
+        controller: _commentController,
+        maxLength: 250,
+        maxLines: 4,
+        minLines: 4,
+        cursorColor: _Brand.goldDark,
+        style: const TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
+          color: _Brand.textPrimary,
+          height: 1.5,
+        ),
+        decoration: const InputDecoration(
+          isDense: true,
+          counterText: '',
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: EdgeInsets.zero,
+          hintText: 'Write your feedback here...',
+          hintStyle: TextStyle(fontSize: 13, color: _Brand.hint),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGoogleMapsNotice() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: _Brand.noticeFill,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Row(
+        children: [
+          SizedBox(
+            width: 16,
+            height: 22,
+            child: CustomPaint(painter: _MapsPinPainter()),
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Your review is going to Google Maps',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _Brand.textPrimary,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Shared when you submit your feedback',
+                  style: TextStyle(fontSize: 11, color: _Brand.textSecondary),
+                ),
+              ],
             ),
           ),
         ],
@@ -578,7 +626,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFFFDECEC),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: const Color(0xFFF5C2C2)),
       ),
       child: Row(
@@ -593,7 +641,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             child: Text(
               message,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 13.5,
                 color: Color(0xFFC0392B),
                 fontWeight: FontWeight.w500,
               ),
@@ -604,136 +652,53 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
-  Widget _buildGoogleMapsNotice() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: _Brand.secondary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _Brand.inputBorder),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.location_on_rounded,
-            color: _Brand.primary,
-            size: 20,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Your review is going to Google Maps',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: _Brand.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'Shared when you submit your feedback',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: _Brand.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSubmitButton(bool enabled) {
+    final gold = enabled || _submitting;
     return SizedBox(
       width: double.infinity,
-      height: 62,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 200),
-        opacity: enabled || _submitting ? 1 : 0.45,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: _Brand.buttonGradient,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: enabled
-                ? [
-                    BoxShadow(
-                      color: _Brand.primary.withValues(alpha: 0.35),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ]
-                : const [],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: enabled ? _submit : null,
-              child: Center(
-                child: _submitting
-                    ? const SizedBox(
-                        width: 26,
-                        height: 26,
-                        child: CircularProgressIndicator(
-                          color: _Brand.onGold,
-                          strokeWidth: 2.6,
-                        ),
-                      )
-                    : const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Submit Review',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: _Brand.onGold,
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          Icon(
-                            Icons.arrow_forward_rounded,
-                            color: _Brand.onGold,
-                            size: 22,
-                          ),
-                        ],
+      height: 54,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: gold ? null : _Brand.buttonDisabled,
+          gradient: gold ? _Brand.buttonGradient : null,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: gold
+              ? [
+                  BoxShadow(
+                    color: _Brand.goldDark.withValues(alpha: 0.25),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : const [],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(30),
+            onTap: enabled ? _submit : null,
+            child: Center(
+              child: _submitting
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: _Brand.textPrimary,
+                        strokeWidth: 2.4,
                       ),
-              ),
+                    )
+                  : Text(
+                      'Submit feedback',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                        color: gold ? _Brand.textPrimary : Colors.white,
+                      ),
+                    ),
             ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildFooter() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const Icon(
-          Icons.verified_user_rounded,
-          color: _Brand.secondary,
-          size: 18,
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            'Your feedback helps us serve you better!',
-            style: TextStyle(
-              fontSize: 13.5,
-              color: _Brand.textSecondary.withValues(alpha: 0.9),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -747,55 +712,35 @@ class _ReviewScreenState extends State<ReviewScreen> {
         ? "We're glad you had a great experience! We've opened Google Maps so you can share it with others."
         : "We're glad you had a great experience! Your feedback has been sent to the team.";
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(isWide ? 36 : 26, 40, isWide ? 36 : 26, 40),
-      decoration: BoxDecoration(
-        color: _Brand.card,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: _Brand.primary.withValues(alpha: 0.08),
-            blurRadius: 40,
-            offset: const Offset(0, 18),
+    return Column(
+      children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.elasticOut,
+          builder: (context, value, child) =>
+              Transform.scale(scale: value, child: child),
+          child: _buildThankYouBadge(isLow),
+        ),
+        const SizedBox(height: 26),
+        Text(
+          heading,
+          textAlign: TextAlign.center,
+          style: _Brand.serif(isWide ? 30 : 26),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          body,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 14.5,
+            color: _Brand.textSecondary,
+            height: 1.6,
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.elasticOut,
-            builder: (context, value, child) =>
-                Transform.scale(scale: value, child: child),
-            child: _buildThankYouBadge(isLow),
-          ),
-          const SizedBox(height: 26),
-          Text(
-            heading,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: isWide ? 28 : 24,
-              fontWeight: FontWeight.w800,
-              color: _Brand.textPrimary,
-              letterSpacing: -0.6,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              color: _Brand.textSecondary,
-              height: 1.55,
-            ),
-          ),
-          const SizedBox(height: 26),
-          _buildSentPill(),
-        ],
-      ),
+        ),
+        const SizedBox(height: 26),
+        _buildSentPill(),
+      ],
     );
   }
 
@@ -805,7 +750,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       width: 112,
       height: 112,
       decoration: BoxDecoration(
-        color: _Brand.secondary.withValues(alpha: 0.12),
+        color: _Brand.gold.withValues(alpha: 0.12),
         shape: BoxShape.circle,
       ),
       child: Center(
@@ -817,7 +762,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: _Brand.primary.withValues(alpha: 0.35),
+                color: _Brand.goldDark.withValues(alpha: 0.3),
                 blurRadius: 24,
                 offset: const Offset(0, 12),
               ),
@@ -835,22 +780,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   Widget _buildSentPill() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       decoration: BoxDecoration(
-        color: _Brand.secondary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(40),
+        color: _Brand.noticeFill,
+        borderRadius: BorderRadius.circular(30),
       ),
       child: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.send_rounded, color: _Brand.primary, size: 18),
+          Icon(Icons.send_rounded, color: _Brand.goldDark, size: 18),
           SizedBox(width: 10),
           Text(
             'Feedback Sent Successfully',
             style: TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-              color: _Brand.primary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: _Brand.goldDark,
             ),
           ),
         ],
@@ -862,15 +807,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: _Brand.card,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        color: _Brand.background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _Brand.rule),
       ),
       child: const Column(
         mainAxisSize: MainAxisSize.min,
@@ -893,25 +832,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
 }
 
 // ---------------------------------------------------------------------------
-// Animated star button
+// Star button
 // ---------------------------------------------------------------------------
 class _StarButton extends StatelessWidget {
   final double size;
   final bool active;
-  final bool selected;
   final VoidCallback onTap;
   final ValueChanged<bool> onHover;
 
   const _StarButton({
     required this.size,
     required this.active,
-    required this.selected,
     required this.onTap,
     required this.onHover,
   });
 
   @override
   Widget build(BuildContext context) {
+    final star = Icon(
+      Icons.star_rounded,
+      size: size,
+      color: active ? Colors.white : _Brand.starInactive,
+    );
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => onHover(true),
@@ -919,25 +861,16 @@ class _StarButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
+        child: AnimatedScale(
+          scale: active ? 1.0 : 0.94,
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutBack,
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: active ? _Brand.starActiveBg : _Brand.starTrack,
-            shape: BoxShape.circle,
-          ),
-          child: AnimatedScale(
-            scale: selected ? 1.0 : (active ? 1.0 : 0.92),
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutBack,
-            child: Icon(
-              active ? Icons.star_rounded : Icons.star_outline_rounded,
-              color: active ? _Brand.star : _Brand.starInactive,
-              size: size * 0.6,
-            ),
-          ),
+          child: active
+              ? ShaderMask(
+                  shaderCallback: _Brand.starGradient.createShader,
+                  child: star,
+                )
+              : star,
         ),
       ),
     );
@@ -945,30 +878,58 @@ class _StarButton extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Curved header bottom edge
+// Google Maps pin (same shapes as the landing page's i-maps-color symbol)
 // ---------------------------------------------------------------------------
-class _HeaderClipper extends CustomClipper<Path> {
+class _MapsPinPainter extends CustomPainter {
+  const _MapsPinPainter();
+
   @override
-  Path getClip(Size size) {
-    final path = Path();
-    path.lineTo(0, size.height - 40);
-    path.quadraticBezierTo(
-      size.width * 0.25,
-      size.height,
-      size.width * 0.5,
-      size.height - 24,
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 42, size.height / 58);
+    Paint fill(int argb) => Paint()..color = Color(argb);
+
+    canvas.drawPath(
+      Path()
+        ..moveTo(21, 2)
+        ..cubicTo(10.5, 2, 3, 10, 3, 19.5)
+        ..relativeCubicTo(0, 4.2, 1.6, 8, 4, 11.6)
+        ..lineTo(21, 54)
+        ..lineTo(35, 31.1)
+        ..relativeCubicTo(2.4, -3.6, 4, -7.4, 4, -11.6)
+        ..cubicTo(39, 10, 31.5, 2, 21, 2)
+        ..close(),
+      fill(0xFFEA4335),
     );
-    path.quadraticBezierTo(
-      size.width * 0.78,
-      size.height - 52,
-      size.width,
-      size.height - 16,
+    canvas.drawPath(
+      Path()
+        ..moveTo(7, 31.1)
+        ..cubicTo(4.6, 27.5, 3, 23.7, 3, 19.5)
+        ..cubicTo(3, 14.6, 5, 10.2, 8.2, 7)
+        ..relativeLineTo(9.6, 11.4)
+        ..close(),
+      fill(0xFFFBBC04),
     );
-    path.lineTo(size.width, 0);
-    path.close();
-    return path;
+    canvas.drawPath(
+      Path()
+        ..moveTo(8.2, 7)
+        ..cubicTo(11.3, 3.9, 15.8, 2, 21, 2)
+        ..relativeCubicTo(4.4, 0, 8.3, 1.4, 11.3, 3.7)
+        ..lineTo(21, 19)
+        ..close(),
+      fill(0xF24285F4),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(21, 54)
+        ..lineTo(7, 31.1)
+        ..relativeCubicTo(1.5, 2.3, 4.6, 4.3, 7.4, 4.8)
+        ..close(),
+      fill(0xFF34A853),
+    );
+    canvas.drawCircle(const Offset(21, 19.5), 7, fill(0xFFFFFFFF));
+    canvas.drawCircle(const Offset(21, 19.5), 4.2, fill(0xE6B31412));
   }
 
   @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
