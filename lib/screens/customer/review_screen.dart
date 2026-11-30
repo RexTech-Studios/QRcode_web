@@ -459,6 +459,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
           _buildStars(),
           const SizedBox(height: 24),
           _buildFeedbackInput(remaining),
+          if (_rating >= 4) ...[
+            const SizedBox(height: 16),
+            _buildGoogleMapsNotice(),
+          ],
           if (_submitError != null) ...[
             const SizedBox(height: 16),
             _buildSubmitError(_submitError!),
@@ -593,6 +597,52 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 color: Color(0xFFC0392B),
                 fontWeight: FontWeight.w500,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGoogleMapsNotice() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: _Brand.secondary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _Brand.inputBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.location_on_rounded,
+            color: _Brand.primary,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Your review is going to Google Maps',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: _Brand.textPrimary,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Shared when you submit your feedback',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: _Brand.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
